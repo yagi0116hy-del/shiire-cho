@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#176b52" />
+    <meta name="description" content="レシートと手入力で仕入れを記録するアプリ" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>仕入れ帳</title>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="mark">⌑</span><span>仕入れ帳</span></div>
+      <div class="header-actions"><button class="ghost" id="exportButton">CSV出力</button><button class="ghost" id="logoutButton">ログアウト</button></div>
+    </header>
+
+    <main>
+      <section id="authView" class="view active auth-view">
+        <div class="hero"><p class="eyebrow">仕入れ管理</p><h1>あなたの仕入れを、<br />安全に管理。</h1><p>記録と画像は、あなたのGoogle Driveだけに保存されます。</p></div>
+        <div class="auth-card"><p id="authStatus" class="status">Googleアカウントでログインして始めます。</p><button class="primary save" id="googleLoginButton">Googleでログインして始める</button><small>初回のみ、仕入れ帳がGoogle Driveへファイルを保存する許可を確認します。</small></div>
+      </section>
+      <section id="homeView" class="view">
+        <div class="hero">
+          <p class="eyebrow">かんたん仕入れ管理</p>
+          <h1>今日の仕入れを、<br />すぐ記録。</h1>
+          <p>レシートを撮るか、手入力するだけ。</p>
+        </div>
+        <div class="actions">
+          <button class="primary action-card" id="scanButton"><span>▣</span>レシートを読み取る<small>写真から店舗・日付・金額を入力</small></button>
+          <button class="secondary action-card" id="manualButton"><span>＋</span>手入力で登録<small>レシートがない仕入れにも</small></button>
+        </div>
+        <section class="summary" aria-label="今月の集計">
+          <div><span>今月の仕入れ</span><strong id="monthTotal">¥0</strong></div>
+          <div><span>登録件数</span><strong id="monthCount">0件</strong></div>
+        </section>
+        <section class="list-section">
+          <div class="section-heading"><h2>最近の仕入れ</h2><button class="link-button" id="allButton">すべて見る</button></div>
+          <div id="recentList" class="purchase-list"></div>
+        </section>
+      </section>
+
+      <section id="formView" class="view">
+        <button class="back" data-go="homeView">← 戻る</button>
+        <div class="form-heading"><p class="eyebrow" id="formMode">新規登録</p><h1>仕入れを登録</h1></div>
+        <form id="purchaseForm">
+          <input type="hidden" id="purchaseId" />
+          <div id="receiptArea" class="receipt-area hidden">
+            <label for="receiptInput" class="image-upload" id="receiptDrop">
+              <img id="receiptPreview" class="hidden" alt="レシートのプレビュー" />
+              <span id="receiptPrompt">📷 レシートを撮影・選択</span>
+              <small>画像を選ぶと文字を読み取ります</small>
+            </label>
+            <input id="receiptInput" type="file" accept="image/*" capture="environment" />
+            <p id="ocrStatus" class="status" aria-live="polite"></p>
+          </div>
+          <label>店舗名<input id="store" required placeholder="例：○○スーパー" autocomplete="organization" /></label>
+          <label>仕入れ日<input id="date" type="date" required /></label>
+          <div class="products-heading"><h2>商品</h2><button type="button" class="small-button" id="addItemButton">＋ 商品を追加</button></div>
+          <div id="items"></div>
+          <div class="total"><span>合計</span><strong id="formTotal">¥0</strong></div>
+          <button type="submit" class="primary save">保存する</button>
+          <button type="button" id="deleteButton" class="danger hidden">この記録を削除</button>
+        </form>
+      </section>
+
+      <section id="listView" class="view">
+        <button class="back" data-go="homeView">← 戻る</button>
+        <div class="section-heading"><div><p class="eyebrow">記録</p><h1>仕入れ一覧</h1></div><button class="ghost" id="listExportButton">CSV出力</button></div>
+        <div id="allList" class="purchase-list"></div>
+      </section>
+    </main>
+    <nav><button data-go="homeView" class="nav-active">⌂<span>ホーム</span></button><button id="navAdd">＋<span>登録</span></button><button id="navList">☷<span>一覧</span></button></nav>
+    <template id="itemTemplate">
+      <article class="item-row">
+        <label class="item-name">商品名<input class="name" required placeholder="例：牛肉" /></label>
+        <label class="item-quantity">数量<input class="quantity" type="number" min="1" value="1" required /></label>
+        <label class="item-price">金額<input class="price" type="number" min="0" inputmode="numeric" placeholder="0" required /></label>
+        <label class="item-photo">📷<input class="photo" type="file" accept="image/*" capture="environment" /><img class="photo-preview hidden" alt="商品画像" /></label>
+        <button type="button" class="remove-item" aria-label="商品を削除">×</button>
+      </article>
+    </template>
+    <script src="config.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
